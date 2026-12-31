@@ -32,7 +32,7 @@ footer{background:#08263f;border:0}
 *{box-sizing:border-box}.w{max-width:1200px;margin:auto}button,select{cursor:pointer;font-size:14px}
 .w .up{position:fixed;right:20px;bottom:20px;display:none;z-index:5}.w .up.show{display:flex}
 canvas{width:130px;height:130px;flex:none}#cap{display:flex;flex-direction:column;gap:18px;background:#eef2f6}</style></head><body><div class="w">
-<header><div><p><span class="dot"></span>PT PLN (PERSERO) · UPT PROBOLINGGO</p><h1>Monitoring SLO Tahun 2027 UPT Probolinggo</h1><div class="sub">Sertifikat Laik Operasi · Bidang Konstruksi</div></div><div class="stats" id="stats"></div></header>
+<header><div><p><span class="dot"></span>PT PLN (PERSERO) · UPT PROBOLINGGO</p><h1>Monitoring SLO Tahun 2027 UPT Probolinggo</h1><div class="sub">Sertifikat Laik Operasi · Bidang Konstruksi</div></div></header>
 <p id="msg" role="status">Memuat data spreadsheet…</p>
 <div id="cap"><div class="g" id="pies"></div><div class="card"><h2>Trend 2027</h2><div class="s"><table id="trend"></table></div></div></div>
 <div class="card" id="data"><h2>Data SLO</h2><div class="tools"><select id="fl" aria-label="Lokasi"></select><select id="fu" aria-label="Status Inspeksi"><option value="">Semua Status Inspeksi</option><option value="0">Belum Inspeksi</option><option value="1">Sudah Inspeksi</option></select><select id="fv" aria-label="Status Terbit"><option value="">Semua Status Terbit</option><option value="0">Belum Terbit</option><option value="1">Terbit</option></select><button id="clear">✕ Clear</button></div><div class="box"><table id="tb"></table></div><p class="m" id="count"></p></div>
@@ -60,7 +60,6 @@ function pie(title,done,a,b){const n=rows.length,p=x=>n?Math.round(x/n*100):0;
  $('pies').appendChild(d);const g=d.firstChild.getContext('2d'),s=-Math.PI/2,m=s+2*Math.PI*(n?done/n:0);
  [['#2e9e4f',s,m],['#f57c00',m,s+2*Math.PI]].forEach(([col,x,y])=>{if(y-x<.001)return;g.beginPath();g.moveTo(130,130);g.arc(130,130,128,x,y);g.fillStyle=col;g.fill()})}
 function summary(){const a=rows.filter(insp).length,b=rows.filter(terbit).length;
- $('stats').innerHTML=[[rows.length,'Total Bay'],[a,'Sudah Inspeksi'],[b,'SLO Terbit']].map(x=>`<div class="stat"><strong>${x[0]}</strong><span>${x[1]}</span></div>`).join('');
  $('pies').innerHTML='';pie('Status Inspeksi',a,'Belum Inspeksi','Sudah Inspeksi');pie('Status Terbit',b,'Belum Terbit','Sudah Terbit');
  const plan=Array(12).fill(0),real=Array(12).fill(0);rows.forEach(r=>{const m=month(r[19]);if(m>=0){plan[m]++;if(insp(r))real[m]++}});
  const line=(l,v,bg)=>`<tr style="background:${bg}"><td>${l}</td>${v.map(x=>`<td>${x}</td>`).join('')}<td><b>${v.reduce((p,q)=>p+q)}</b></td></tr>`;
