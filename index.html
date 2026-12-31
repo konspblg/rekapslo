@@ -76,12 +76,16 @@ async function load(){for(const u of URLS){try{const res=await fetch(u,{cache:'n
 $('tb').onclick=e=>{const b=e.target.closest('button');if(b){const i=+b.dataset.i,y=$('tb').parentNode.scrollTop;open=open==i?-1:i;table();$('tb').parentNode.scrollTop=y}};
 ['fl','fu','fv'].forEach(i=>$(i).onchange=()=>{open=-1;table()});
 $('clear').onclick=()=>{$('fl').value=$('fu').value=$('fv').value='';open=-1;table()};
-async function shot(id,name,fix){if(!rows.length||!window.html2canvas)return alert('Data atau pustaka screenshot belum siap.');
- await document.fonts.ready;const c=await html2canvas($(id),{scale:2,windowWidth:1200,backgroundColor:'#eef2f6',onclone:doc=>{const el=doc.getElementById(id);el.style.width='1140px';
+async function render(id,fix){await document.fonts.ready;const c=await html2canvas($(id),{scale:2,windowWidth:1200,backgroundColor:'#eef2f6',onclone:doc=>{const el=doc.getElementById(id);el.style.width='1140px';
  if(fix)fix(doc,el);const h=doc.createElement('p');h.innerHTML='<b>Monitoring SLO Tahun 2027 UPT Probolinggo</b><br>'+esc(new Date().toLocaleDateString('id-ID',{dateStyle:'long'}))+(fix?'<br>'+esc(['fl','fu','fv'].map(i=>$(i).selectedOptions[0].text).join(' · ')):'');el.prepend(h)}});
- const a=document.createElement('a');a.download=name+'.png';a.href=c.toDataURL();a.click()}
-$('s1').onclick=()=>shot('cap','SLO2027-chart-trend');
-$('s2').onclick=()=>shot('data','SLO2027-tabel',(doc,el)=>{el.querySelectorAll('.tools,.pop,.x').forEach(n=>n.remove());const b=el.querySelector('.box');b.style.maxHeight='none';b.style.overflow='visible';b.querySelectorAll('th').forEach(t=>t.style.position='static')});
+ return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/png'))}
+async function shot(btn,id,name,fix){if(!rows.length||!window.html2canvas)return alert('Data atau pustaka screenshot belum siap.');
+ const label=btn.textContent;btn.disabled=true;btn.textContent='Menyalin…';const blob=render(id,fix);
+ try{await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);btn.textContent='✓ Tersalin, tinggal paste'}
+ catch(e){try{const a=document.createElement('a');a.download=name+'.png';a.href=URL.createObjectURL(await blob);a.click();btn.textContent='Tidak bisa disalin, gambar diunduh'}catch(x){btn.textContent='Screenshot gagal'}}
+ setTimeout(()=>{btn.textContent=label;btn.disabled=false},2500)}
+$('s1').onclick=()=>shot($('s1'),'cap','SLO2027-chart-trend');
+$('s2').onclick=()=>shot($('s2'),'data','SLO2027-tabel',(doc,el)=>{el.querySelectorAll('.tools,.pop,.x').forEach(n=>n.remove());const b=el.querySelector('.box');b.style.maxHeight='none';b.style.overflow='visible';b.querySelectorAll('th').forEach(t=>t.style.position='static')});
 $('up').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 addEventListener('scroll',()=>$('up').classList.toggle('show',scrollY>400));
 load();
